@@ -43,9 +43,15 @@ class MethodChannelMindbendGeminiLiveAudio
   }
 
   @override
-  Future<void> stopSession() async {
+  Future<void> stopSession() => _stop(null);
+
+  @override
+  Future<void> stopSessionQuietly() =>
+      _stop(<String, Object>{'tellOtherApps': false});
+
+  Future<void> _stop(Map<String, Object>? arguments) async {
     try {
-      await methodChannel.invokeMethod<void>('stopSession');
+      await methodChannel.invokeMethod<void>('stopSession', arguments);
     } finally {
       // EventChannel streams can become stale after native stop/start cycles.
       // Recreate lazily on next access.

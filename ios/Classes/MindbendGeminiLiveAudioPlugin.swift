@@ -295,11 +295,13 @@ public final class MindbendGeminiLiveAudioPlugin: NSObject, FlutterPlugin {
         }
       }
     case "stopSession":
+      // false only for a talk that ends in a help screen: other apps' sound stays paused.
+      let tellOtherApps = (call.arguments as? [String: Any])?["tellOtherApps"] as? Bool ?? true
       invalidatePendingStart()
       farewellBarrier?.invalidateAsync(reason: "session_stopped")
       playbackLifetime?.cancel()
       sessionQueue.async { [weak self] in
-        self?.stopSessionLocked(restoreAudioSession: true)
+        self?.stopSessionLocked(restoreAudioSession: true, tellOtherApps: tellOtherApps)
         DispatchQueue.main.async {
           result(nil)
         }
@@ -1583,7 +1585,7 @@ public final class MindbendGeminiLiveAudioPlugin: NSObject, FlutterPlugin {
     _ = farewellDrain.acknowledgeCommand(generationAtAck: farewellDrain.generation)
   }
 
-  private func stopSessionLocked(restoreAudioSession: Bool) {
+  private func stopSessionLocked(restoreAudioSession: Bool, tellOtherApps: Bool = true) {
     fenceRenderLifetime()
     farewellBarrier?.noteTimelineReset(reason: "session_stopped")
     farewellBarrier = nil
@@ -1636,7 +1638,8 @@ public final class MindbendGeminiLiveAudioPlugin: NSObject, FlutterPlugin {
             try audioSession.setCategory(previousCategory, mode: previousMode, options: previousOptions)
           }
         }
-        try mutateSharedSession { try audioSession.setActive(false, options: [.notifyOthersOnDeactivation]) }
+        let options: AVAudioSession.SetActiveOptions = tellOtherApps ? [.notifyOthersOnDeactivation] : []
+        try mutateSharedSession { try audioSession.setActive(false, options: options) }
       } catch {
         if !retiredFromEngine { emitEvent("error", ["code": "ios_restore_session_failed"]) }
       }

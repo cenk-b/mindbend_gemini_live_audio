@@ -1,4 +1,10 @@
-## Unreleased (candidate for 0.0.15)
+## Unreleased
+
+* `stopSessionQuietly()`: ends a session without telling other apps to play on (iOS: no
+  `notifyOthersOnDeactivation`; Android: audio focus is kept until the next ordinary stop). For a talk that ends
+  in a help screen. `stopSession()` is unchanged.
+
+## 0.0.15
 
 * iOS: fix a deadlock that could hang `stopSession`/`startSession` forever (present in v0.0.14). The mixer and
   capture tap blocks emitted session snapshots on AVAudioEngine's render threads, and a snapshot reads
