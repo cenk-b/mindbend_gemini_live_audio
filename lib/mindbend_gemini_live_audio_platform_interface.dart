@@ -28,6 +28,10 @@ abstract class MindbendGeminiLiveAudioPlatform extends PlatformInterface {
     throw UnimplementedError('stopSession() has not been implemented.');
   }
 
+  Future<void> stopSessionQuietly() {
+    throw UnimplementedError('stopSessionQuietly() has not been implemented.');
+  }
+
   Future<void> pushPlaybackPcm(Uint8List pcm24kMono16) {
     throw UnimplementedError('pushPlaybackPcm() has not been implemented.');
   }

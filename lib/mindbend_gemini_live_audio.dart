@@ -306,6 +306,13 @@ class MindbendGeminiLiveAudio {
     return MindbendGeminiLiveAudioPlatform.instance.stopSession();
   }
 
+  /// [stopSession] without telling other apps to play on: their music stays
+  /// paused. For a talk that ends in a help screen. The next [stopSession]
+  /// tells them again.
+  Future<void> stopSessionQuietly() {
+    return MindbendGeminiLiveAudioPlatform.instance.stopSessionQuietly();
+  }
+
   Future<void> pushPlaybackPcm(Uint8List pcm24kMono16) {
     return MindbendGeminiLiveAudioPlatform.instance.pushPlaybackPcm(
       pcm24kMono16,

@@ -208,11 +208,15 @@ class MindbendGeminiLiveAudioPlugin :
                     result.success(null)
                     return
                 }
+                // false only for a talk that ends in a help screen: other apps' sound stays paused.
+                val tellOtherApps = call.argument<Boolean>("tellOtherApps") ?: true
                 sessionControlGeneration.incrementAndGet()
                 playbackLifetime?.cancel()
                 val attachment = detachFence.attachment
                 sessionExecutor.execute {
-                    if (detachFence.isCurrent(attachment)) stopSessionInternal(restoreAudioState = true)
+                    if (detachFence.isCurrent(attachment)) {
+                        stopSessionInternal(restoreAudioState = true, tellOtherApps = tellOtherApps)
+                    }
                     mainHandler.post { result.success(null) }
                 }
             }
@@ -711,7 +715,7 @@ class MindbendGeminiLiveAudioPlugin :
     }
 
     @Synchronized
-    private fun stopSessionInternal(restoreAudioState: Boolean) {
+    private fun stopSessionInternal(restoreAudioState: Boolean, tellOtherApps: Boolean = true) {
         farewellDrain.cancel()
         farewellBarrier?.invalidate("session_stopped")
         farewellBarrier = null
@@ -744,14 +748,16 @@ class MindbendGeminiLiveAudioPlugin :
         captureFirstChunkDelivered = false
 
         if (restoreAudioState) {
-            restoreAudioManagerState()
+            restoreAudioManagerState(tellOtherApps)
         }
     }
 
-    private fun restoreAudioManagerState() {
+    private fun restoreAudioManagerState(tellOtherApps: Boolean = true) {
         try {
             unregisterRouteObservers()
-            abandonAudioFocus()
+            // Giving the focus back is what tells other apps to play on. It is kept until the next ordinary stop
+            // (or the end of the app); a new talk asks for it again.
+            if (tellOtherApps) abandonAudioFocus()
             previousAudioMode?.let { audioManager?.mode = it }
             previousSpeakerphoneOn?.let { audioManager?.isSpeakerphoneOn = it }
         } catch (_: Throwable) {
