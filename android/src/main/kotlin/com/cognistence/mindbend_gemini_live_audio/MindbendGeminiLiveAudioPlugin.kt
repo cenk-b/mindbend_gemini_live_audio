@@ -203,6 +203,8 @@ class MindbendGeminiLiveAudioPlugin :
                     mainHandler.post { result.success(payload) }
                 }
             }
+            // iOS only: Android has nothing to say here.
+            "sessionFacts" -> result.success(null)
             "stopSession" -> {
                 if (detachFence.detached) {
                     result.success(null)

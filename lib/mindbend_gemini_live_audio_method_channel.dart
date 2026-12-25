@@ -49,6 +49,10 @@ class MethodChannelMindbendGeminiLiveAudio
   Future<void> stopSessionQuietly() =>
       _stop(<String, Object>{'tellOtherApps': false});
 
+  @override
+  Future<Map<String, Object?>?> sessionFacts() =>
+      methodChannel.invokeMapMethod<String, Object?>('sessionFacts');
+
   Future<void> _stop(Map<String, Object>? arguments) async {
     try {
       await methodChannel.invokeMethod<void>('stopSession', arguments);
