@@ -313,6 +313,13 @@ class MindbendGeminiLiveAudio {
     return MindbendGeminiLiveAudioPlatform.instance.stopSessionQuietly();
   }
 
+  /// What the phone's shared audio session is now (iOS: `category`,
+  /// `otherAudioPlaying`, `othersShouldBeSilenced`). Changes nothing. Null
+  /// where the phone has nothing to say.
+  Future<Map<String, Object?>?> sessionFacts() {
+    return MindbendGeminiLiveAudioPlatform.instance.sessionFacts();
+  }
+
   Future<void> pushPlaybackPcm(Uint8List pcm24kMono16) {
     return MindbendGeminiLiveAudioPlatform.instance.pushPlaybackPcm(
       pcm24kMono16,

@@ -294,6 +294,14 @@ public final class MindbendGeminiLiveAudioPlugin: NSObject, FlutterPlugin {
           result(payload)
         }
       }
+    case "sessionFacts":
+      // Reads only: what the shared session is now, asked some seconds after a stop.
+      let session = AVAudioSession.sharedInstance()
+      result([
+        "category": session.category.rawValue,
+        "otherAudioPlaying": session.isOtherAudioPlaying,
+        "othersShouldBeSilenced": session.secondaryAudioShouldBeSilencedHint,
+      ])
     case "stopSession":
       // false only for a talk that ends in a help screen: other apps' sound stays paused.
       let tellOtherApps = (call.arguments as? [String: Any])?["tellOtherApps"] as? Bool ?? true
@@ -1641,7 +1649,12 @@ public final class MindbendGeminiLiveAudioPlugin: NSObject, FlutterPlugin {
         let options: AVAudioSession.SetActiveOptions = tellOtherApps ? [.notifyOthersOnDeactivation] : []
         try mutateSharedSession { try audioSession.setActive(false, options: options) }
       } catch {
-        if !retiredFromEngine { emitEvent("error", ["code": "ios_restore_session_failed"]) }
+        if !retiredFromEngine {
+          emitEvent("error", [
+            "code": "ios_restore_session_failed",
+            "osStatus": (error as NSError).code,
+          ])
+        }
       }
     }
 

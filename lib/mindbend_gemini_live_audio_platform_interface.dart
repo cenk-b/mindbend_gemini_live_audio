@@ -32,6 +32,11 @@ abstract class MindbendGeminiLiveAudioPlatform extends PlatformInterface {
     throw UnimplementedError('stopSessionQuietly() has not been implemented.');
   }
 
+  /// The phone's shared audio session as it is now, or null.
+  Future<Map<String, Object?>?> sessionFacts() {
+    throw UnimplementedError('sessionFacts() has not been implemented.');
+  }
+
   Future<void> pushPlaybackPcm(Uint8List pcm24kMono16) {
     throw UnimplementedError('pushPlaybackPcm() has not been implemented.');
   }

@@ -1,5 +1,8 @@
 ## Unreleased
 
+* `sessionFacts()`: reads the shared audio session (iOS: category, whether another app's sound plays).
+* iOS: the `ios_restore_session_failed` event carries the error number as `osStatus`.
+
 * `stopSessionQuietly()`: ends a session without telling other apps to play on (iOS: no
   `notifyOthersOnDeactivation`; Android: audio focus is kept until the next ordinary stop). For a talk that ends
   in a help screen. `stopSession()` is unchanged.
